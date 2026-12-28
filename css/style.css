@@ -225,3 +225,12 @@ br.sp{display:none}
 @media (max-width:640px){.mission{padding:28px 20px;margin:36px auto 50px}.mission-main{font-size:20px}.mission-main br.pc{display:none}}
 .lead-sub{text-align:center;font-size:13.5px;margin:-12px 0 30px}
 .others span a{color:#8f5a26;border-bottom:1px solid currentColor}
+/* お問い合わせ */
+.contact{max-width:620px;margin:36px auto 0;text-align:center;font-size:14px}
+.contact b{color:#8f5a26}
+.contact-row{display:flex;align-items:center;justify-content:center;gap:28px;margin:24px 0 10px;flex-wrap:wrap}
+.line-btn{display:inline-block;background:#06c755;color:#fff;font-weight:700;border-radius:30px;padding:12px 32px;font-size:15px}
+.line-btn:hover{opacity:.85}
+.contact-row img{width:140px;height:140px}
+.contact-id{font-size:12.5px;color:rgba(34,34,34,.6)}
+.pro a{border-bottom:1px solid currentColor;font-weight:700;color:var(--title)}
