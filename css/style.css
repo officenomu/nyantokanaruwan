@@ -223,3 +223,5 @@ br.sp{display:none}
 .mission-body+.mission-body{margin-top:12px}
 .mission-body b{color:#8f5a26}
 @media (max-width:640px){.mission{padding:28px 20px;margin:36px auto 50px}.mission-main{font-size:20px}.mission-main br.pc{display:none}}
+.lead-sub{text-align:center;font-size:13.5px;margin:-12px 0 30px}
+.others span a{color:#8f5a26;border-bottom:1px solid currentColor}
