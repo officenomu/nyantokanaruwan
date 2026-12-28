@@ -13,3 +13,4 @@
 - 活動報告: `index.html` の `<ul class="news">` の一番上に `<li>` を1つ足す
 - ヘッダー・フッターは3ページそれぞれにあるので、直すときは3か所とも直す
 - ページを増やしたら `sitemap.xml` にも足す
+- `google5c4566135b6d8d85.html` はSearch Consoleの所有権確認用。消さないこと
