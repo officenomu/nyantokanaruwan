@@ -284,3 +284,8 @@ a.inline{border-bottom:1px solid currentColor;font-weight:700;color:var(--title)
 .chooser em{font-style:normal;display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;background:#b77a3e;color:#fff;font-size:12px;margin-right:8px}
 .howto .compare{margin-bottom:24px}
 .cmp-combo{font-size:13px;line-height:1.9;background:#fff;border-radius:8px;padding:12px 16px;margin-top:14px}
+/* 記入例 */
+.tpl details.ex{border-color:#e3cfb6;background:#fffdf9}
+.tpl details.ex summary{color:#8f5a26}
+.tpl details.ex pre{position:relative}
+.tpl details.ex pre u{text-decoration:none;color:#1f5fa8;font-weight:700;border-bottom:1px dashed #1f5fa8}
