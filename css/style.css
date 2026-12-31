@@ -257,3 +257,12 @@ a.inline{border-bottom:1px solid currentColor;font-weight:700;color:var(--title)
 .method-now .dots{margin-top:8px}
 .method-now .dots b{color:var(--title)}
 .tpl-note{font-size:13px;margin-top:14px;background:#fbf6f0;border-radius:8px;padding:12px 16px}
+/* 目的別の選び方 */
+.chooser{max-width:640px;margin:10px auto 34px;border:1px solid #e8ddd0;border-radius:10px;overflow:hidden}
+.chooser div{display:flex;align-items:center;gap:14px;padding:14px 18px;border-top:1px solid #efe6db;font-size:14px}
+.chooser div:first-child{border-top:0}
+.chooser span{flex:1;line-height:1.7}
+.chooser b{flex:0 0 44%;color:#8f5a26;font-family:"M PLUS Rounded 1c",sans-serif;font-size:15px;background:#fbf6f0;border-radius:8px;padding:8px 12px;text-align:center}
+.chooser b small{display:block;font-size:11px;color:var(--title)}
+.to-will{font-size:12px!important}
+@media(max-width:600px){.chooser div{flex-direction:column;align-items:stretch;gap:6px}.chooser b{flex:none}}
