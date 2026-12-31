@@ -4,7 +4,7 @@
 
 ## ファイル
 - `index.html` トップ（バナー、設立にあたって・当会の目的、お手伝いできること、活動報告）
-- `withpets.html` ペットと暮らしている方へ（遺言・負担付遺贈・信託／比較表）
+- `withpets.html` 2026-12-31 廃止。トップ #service へ自動で移動するだけのページ。元の内容は `archive/withpets.html`
 - `guide.html` 贈与契約の作り方ガイド（ひな形A・B）
 - `css/style.css` 全ページ共通の見た目
 - `img/` 画像（hero.webp がトップのバナー写真、logo.png がロゴ。どちらも事務員さん作。差し替えないこと）
