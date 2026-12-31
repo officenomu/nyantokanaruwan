@@ -270,3 +270,16 @@ a.inline{border-bottom:1px solid currentColor;font-weight:700;color:var(--title)
 .chooser b:hover{background:#f3e6d6}
 #m-now{scroll-margin-top:90px}
 #start{scroll-margin-top:70px}
+/* 1〜4の方法カード */
+.mcard{border:1px solid #e8ddd0;border-radius:10px;padding:24px 26px 20px;margin:0 0 24px;scroll-margin-top:80px}
+.mcard .num{text-align:center;font-size:12.5px;font-weight:700;color:var(--title);margin:0 0 4px}
+.mcard h4{font-family:"M PLUS Rounded 1c",sans-serif;font-size:20px;color:#b77a3e;text-align:center;letter-spacing:.05em;margin-bottom:14px}
+.mcard p,.mcard .dots{font-size:13px;line-height:1.9}
+.mcard .example{background:#fbf6f0;border-radius:8px;padding:12px 14px;margin:12px 0}
+.mcard .example p{margin:0}
+.mcard .example p+p{border-top:1px dashed #e3cfb6;margin-top:10px;padding-top:10px}
+.mcard .example b{display:block;color:#b77a3e;font-size:12.5px}
+.mcard .dots{margin-top:8px}
+.mcard .more{display:block;text-align:right;margin-top:12px;font-size:13px;font-weight:700;color:#8f5a26}
+.chooser em{font-style:normal;display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;background:#b77a3e;color:#fff;font-size:12px;margin-right:8px}
+.howto .compare{margin-bottom:24px}
