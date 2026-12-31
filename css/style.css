@@ -289,3 +289,4 @@ a.inline{border-bottom:1px solid currentColor;font-weight:700;color:var(--title)
 .tpl details.ex summary{color:#8f5a26}
 .tpl details.ex pre{position:relative}
 .tpl details.ex pre u{text-decoration:none;color:#1f5fa8;font-weight:700;border-bottom:1px dashed #1f5fa8}
+.term-note{font-size:12.5px!important;background:#fff8ec;border-left:3px solid #b77a3e;border-radius:4px;padding:10px 14px;margin:0 0 12px}
