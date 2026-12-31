@@ -249,3 +249,11 @@ br.sp{display:none}
 a.inline{border-bottom:1px solid currentColor;font-weight:700;color:var(--title)}
 .sub-link a,.cmp-note a{border-bottom:1px solid currentColor;font-weight:700;color:var(--title)}
 @media (max-width:640px){.types,.merits{grid-template-columns:1fr}}
+/* 生前贈与 */
+.method-now{border:1px solid #e8ddd0;border-radius:10px;padding:24px 26px;margin:0 0 30px}
+.method-now h4{font-family:"M PLUS Rounded 1c",sans-serif;font-size:19px;color:#b77a3e;text-align:center;letter-spacing:.05em;margin-bottom:12px}
+.method-now h4 span{font-size:13px;color:var(--title)}
+.method-now p,.method-now .dots{font-size:13px;line-height:1.9}
+.method-now .dots{margin-top:8px}
+.method-now .dots b{color:var(--title)}
+.tpl-note{font-size:13px;margin-top:14px;background:#fbf6f0;border-radius:8px;padding:12px 16px}
