@@ -266,3 +266,9 @@ a.inline{border-bottom:1px solid currentColor;font-weight:700;color:var(--title)
 .chooser b small{display:block;font-size:11px;color:var(--title)}
 .to-will{font-size:12px!important}
 @media(max-width:600px){.chooser div{flex-direction:column;align-items:stretch;gap:6px}.chooser b{flex:none}}
+.chooser a{flex:0 0 44%;display:block;color:#8f5a26;font-family:"M PLUS Rounded 1c",sans-serif;font-weight:700;font-size:15px;background:#fbf6f0;border:1px solid #ecdcc8;border-radius:8px;padding:8px 12px;text-align:center;text-decoration:none;transition:background .2s}
+.chooser a:hover{background:#f3e6d6}
+.chooser a small{display:block;font-size:11px;color:var(--title);font-weight:500}
+.chooser a i{display:block;font-style:normal;font-size:11px;color:#b77a3e;margin-top:2px}
+#m-now{scroll-margin-top:90px}
+@media(max-width:600px){.chooser a{flex:none}}
