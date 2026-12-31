@@ -269,3 +269,4 @@ a.inline{border-bottom:1px solid currentColor;font-weight:700;color:var(--title)
 .chooser b a{display:block;color:inherit;text-decoration:none;margin:-8px -12px;padding:8px 12px;border-radius:8px}
 .chooser b:hover{background:#f3e6d6}
 #m-now{scroll-margin-top:90px}
+#start{scroll-margin-top:70px}
