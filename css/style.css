@@ -290,3 +290,16 @@ a.inline{border-bottom:1px solid currentColor;font-weight:700;color:var(--title)
 .tpl details.ex pre{position:relative}
 .tpl details.ex pre u{text-decoration:none;color:#1f5fa8;font-weight:700;border-bottom:1px dashed #1f5fa8}
 .term-note{font-size:12.5px!important;background:#fff8ec;border-left:3px solid #b77a3e;border-radius:4px;padding:10px 14px;margin:0 0 12px}
+/* 図解：預けた後の流れ */
+.flow{list-style:none;counter-reset:f;max-width:640px;margin:10px auto 26px;padding:0}
+.flow li{position:relative;border:1px solid #e8ddd0;border-radius:10px;background:#fff;padding:16px 18px 14px 64px;margin-bottom:28px;counter-increment:f}
+.flow li::before{content:counter(f);position:absolute;left:16px;top:16px;width:34px;height:34px;line-height:34px;text-align:center;border-radius:50%;background:#b77a3e;color:#fff;font-weight:700;font-family:"M PLUS Rounded 1c",sans-serif}
+.flow li:not(:last-child)::after{content:"";position:absolute;left:50%;bottom:-22px;margin-left:-9px;border:9px solid transparent;border-top:12px solid #d9b98f}
+.flow .ph{display:inline-block;font-size:11px;font-weight:700;color:#8f5a26;background:#fbf1e4;border-radius:20px;padding:2px 10px;margin-bottom:4px}
+.flow b{display:block;font-size:15px;color:var(--title);margin-bottom:4px}
+.flow p{font-size:13px;line-height:1.85;margin:0}
+.flow p b{display:inline;font-size:inherit;color:#8f5a26}
+.qa{max-width:640px;margin:0 auto 14px}
+.qa details{border:1px solid #e8ddd0;border-radius:8px;margin-bottom:10px;background:#fff}
+.qa summary{cursor:pointer;padding:12px 16px;font-weight:700;font-size:14px;color:var(--title)}
+.qa details p{padding:0 16px 14px;font-size:13px;line-height:1.9;margin:0}
