@@ -234,3 +234,18 @@ br.sp{display:none}
 .contact-row img{width:140px;height:140px}
 .contact-id{font-size:12.5px;color:rgba(34,34,34,.6)}
 .pro a{border-bottom:1px solid currentColor;font-weight:700;color:var(--title)}
+/* 遺言書ガイド */
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.types article{border:1px solid #e8ddd0;border-radius:10px;padding:18px}
+.types article.new{background:#fbf6f0}
+.types b{display:block;font-family:"M PLUS Rounded 1c",sans-serif;font-size:16px;color:#b77a3e;margin-bottom:6px}
+.types small{font-size:11.5px;color:var(--title);margin-left:4px}
+.types p{font-size:12.5px;line-height:1.85}
+.merits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.merits>div{background:#fbf6f0;border-radius:10px;padding:18px 20px}
+.merits b{display:block;color:#8f5a26;font-size:14.5px;margin-bottom:4px}
+.merits p{font-size:12.5px;line-height:1.85}
+.dots.small{font-size:12.5px;line-height:1.9}
+a.inline{border-bottom:1px solid currentColor;font-weight:700;color:var(--title)}
+.sub-link a,.cmp-note a{border-bottom:1px solid currentColor;font-weight:700;color:var(--title)}
+@media (max-width:640px){.types,.merits{grid-template-columns:1fr}}
