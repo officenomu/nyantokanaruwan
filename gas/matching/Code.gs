@@ -35,7 +35,7 @@ function setup() {
 
 function doGet() {
   try { var u = ScriptApp.getService().getUrl(); if (/\/exec$/.test(u)) prop_('PAGE_URL', u); } catch (e) {}
-  return HtmlService.createHtmlOutput(HtmlService.createHtmlOutputFromFile('page').getContent().replace('/*MATCH*/', function () { return makeMatch_.toString() + '\nvar Match=makeMatch_(' + JSON.stringify(hold_()).replace(/</g, '\\u003c') + ');'; })).setTitle('合う子が載ったらお知らせ｜' + NAME).addMetaTag('viewport', 'width=device-width,initial-scale=1');
+  return HtmlService.createHtmlOutput(HtmlService.createHtmlOutputFromFile('page').getContent().replace('MATCH_SOURCE_HERE;', function () { return makeMatch_.toString() + '\nvar Match=makeMatch_(' + JSON.stringify(hold_()).replace(/</g, '\\u003c') + ');'; })).setTitle('合う子が載ったらお知らせ｜' + NAME).addMetaTag('viewport', 'width=device-width,initial-scale=1');
 }
 /** ポータルの画面から使うときの入口（公開するまでは使わない） */
 function doPost(e) {
