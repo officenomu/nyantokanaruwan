@@ -44,6 +44,10 @@ function doPost(e) {
 }
 
 function today_() { return Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd'); }
+/** シートが日付に直してしまった値も、2027-01-02 の形の文字に戻す */
+function day_(v) { return Object.prototype.toString.call(v) === '[object Date]' ? Utilities.formatDate(v, 'Asia/Tokyo', 'yyyy-MM-dd') : String(v); }
+/** 文字のまま書き足す（appendRow は日付や数字に直してしまうので使わない） */
+function put_(s, v) { s.getRange(s.getLastRow() + 1, 1, v.length, v[0].length).setNumberFormat('@').setValues(v); }
 function after_(d, n) { var p = d.split('-'); return Utilities.formatDate(new Date(Date.UTC(+p[0], p[1] - 1, +p[2] + n)), 'UTC', 'yyyy-MM-dd'); }
 function jp_(d) { var p = String(d).split('-'); return +p[0] + '年' + +p[1] + '月' + +p[2] + '日'; }
 function allowed_(m) {
@@ -77,11 +81,11 @@ function sheet_() { return book_().getSheetByName('登録'); }
 function rows_() {
   return sheet_().getDataRange().getValues().slice(1).map(function (v, i) {
     var c = {}, s = []; try { c = JSON.parse(v[4]); } catch (e) {} try { s = JSON.parse(v[9]); } catch (e) {}
-    return { row: i + 2, k: String(v[0]), st: String(v[1]), ch: String(v[2]), to: String(v[3]), c: Match.clean(c), put: String(v[5]), ok: String(v[6]), end: String(v[7]), last: String(v[8]), sent: s, warn: String(v[10]) };
+    return { row: i + 2, k: String(v[0]), st: String(v[1]), ch: String(v[2]), to: String(v[3]), c: Match.clean(c), put: day_(v[5]), ok: day_(v[6]), end: day_(v[7]), last: day_(v[8]), sent: s, warn: day_(v[10]) };
   }).filter(function (r) { return r.k; });
 }
 function vals_(r) { return [r.k, r.st, r.ch, r.to, JSON.stringify(r.c), r.put, r.ok, r.end, r.last, JSON.stringify(r.sent.slice(-300)), r.warn]; }
-function save_(r) { sheet_().getRange(r.row, 1, 1, COLS.length).setValues([vals_(r)]); }
+function save_(r) { sheet_().getRange(r.row, 1, 1, COLS.length).setNumberFormat('@').setValues([vals_(r)]); }
 function find_(k) { return /^[0-9a-f]{64}$/.test(String(k || '')) ? rows_().filter(function (r) { return r.k === k; })[0] : null; }
 function view_(r) { return { ok: true, st: r.st, c: r.c, words: Match.words(r.c), end: jp_(r.end) }; }
 
@@ -98,7 +102,7 @@ function add_(b) {
   var d = today_(), r = { k: (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''), st: '確認待ち', ch: 'メール', to: m, c: Match.clean(b.c), put: d, ok: '', end: after_(d, DAYS), last: '', sent: [], warn: '' };
   send_(r, '登録を完了してください', 'このメールアドレスで、里親募集のお知らせに申し込みがありました。下のボタンから登録を完了してください。',
     '<p>条件：' + esc_(Match.words(r.c)) + '</p><p>心当たりがなければ、何もしなくて大丈夫です。申し込みは翌日に消えます。</p>', '登録を完了する', link_(r), true);
-  sheet_().appendRow(vals_(r));
+  put_(sheet_(), [vals_(r)]);
   return { ok: true };
 }
 
@@ -146,9 +150,9 @@ function kids_() {
 /** 「見た子」に初めての子を書き足し、{ 掲載: はじめて見た日 } を返す */
 function seen_(kids, d) {
   var s = book_().getSheetByName('見た子'), day = {}, add = [];
-  s.getDataRange().getValues().slice(1).forEach(function (v) { day[v[0]] = String(v[1]); });
+  s.getDataRange().getValues().slice(1).forEach(function (v) { day[v[0]] = day_(v[1]); });
   kids.forEach(function (k) { if (!day[k.key]) { day[k.key] = d; add.push([k.key, d]); } });
-  if (add.length) s.getRange(s.getLastRow() + 1, 1, add.length, 2).setValues(add);
+  if (add.length) put_(s, add);
   return day;
 }
 
