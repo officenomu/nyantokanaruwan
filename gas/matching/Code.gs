@@ -9,6 +9,11 @@
  *   HOLD     : 譲渡済みかもしれず、確認を待っている子。{"団体名":["名前"]} の形。お知らせにも画面の数にも入れない
  *   PAGE_URL : メールに載せる画面のURL（試験中は自動で入る。公開するときはポータルの match.html のURLにする）
  *   LIMIT    : 受け付ける人数の上限。空なら80人（個人のGmailは1日100通までなので）
+ *   LINE版（LINE_LIMIT が空のあいだは動かない）
+ *   LINE_LIMIT : LINEで受け付ける人数。試験は 1。LINE_OPEN を 1 にすると、ポータルの画面に「LINEで受け取る」が出る
+ *   LIFF_ID / LINE_LOGIN : 登録画面（LIFF）のIDと、そのLINEログインのチャネルID
+ *   LINE_TOKEN : 公式アカウントのチャネルアクセストークン（秘密。人に見せない）
+ *   LINE_MONTH : LINEで1か月に送る数の上限。空なら800通（週1回の配信の分を残すため）
  *
  * はじめに setup を1回実行する（シートを作り、今いる子を「見た子」に入れ、毎日17時台の確認を始める）。
  */
@@ -61,10 +66,14 @@ function allowed_(m) {
 function api(b) {
   b = b || {};
   if (b.a === 'info') return info_();
+  var uid = '';
+  if (b.a === 'line' || b.a === 'addline') { uid = uid_(b.t); if (!uid) return { ok: false, code: 'line' }; }
   var lock = LockService.getScriptLock();
   try { lock.waitLock(20000); } catch (e) { return { ok: false, code: 'busy' }; }
   try {
     if (b.a === 'add') return add_(b);
+    if (b.a === 'addline') return addLine_(b, uid);
+    if (b.a === 'line') { var l = lineRow_(uid); return l ? keyed_(l) : { ok: true, none: true, full: mine_('LINE').length >= +prop_('LINE_LIMIT') }; }
     var r = find_(b.k);
     if (!r) return { ok: false, code: 'nokey' };
     if (b.a === 'get') return view_(r);
@@ -83,8 +92,10 @@ function api(b) {
 function info_() {
   var h = hold_(), m = [];
   Object.keys(h).forEach(function (o) { h[o].forEach(function (n) { m.push(Match.mark(o, n)); }); });
-  return { ok: true, trial: prop_('ALLOW') !== '*', full: rows_().length >= limit_(), hold: m };
+  return { ok: true, trial: prop_('ALLOW') !== '*', full: mine_('メール').length >= limit_(), hold: m, liff: prop_('LINE_LIMIT') ? prop_('LIFF_ID') : '', line: prop_('LINE_OPEN') === '1' && mine_('LINE').length < +prop_('LINE_LIMIT') };
 }
+/** 届け方ごとの登録 */
+function mine_(ch) { return rows_().filter(function (r) { return r.ch === ch; }); }
 function limit_() { return +prop_('LIMIT') || 80; }
 
 function sheet_() { return book_().getSheetByName('登録'); }
@@ -105,7 +116,7 @@ function add_(b) {
   if (!b.ag) return { ok: false, code: 'agree' };
   if (b.w) return { ok: true }; // 人には見えない欄に書きこむのは、いたずらの自動送信
   if (!allowed_(m)) return { ok: false, code: 'testing' };
-  var R = rows_(), same = R.filter(function (r) { return r.to.toLowerCase() === m.toLowerCase(); }).length;
+  var R = mine_('メール'), same = R.filter(function (r) { return r.to.toLowerCase() === m.toLowerCase(); }).length;
   if (!same && R.length >= limit_()) return { ok: false, code: 'limit' };
   // 同じ宛先に確認メールを何度も送らせない
   var cache = CacheService.getScriptCache(), ck = 'add_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, m.toLowerCase())), n = +(cache.get(ck) || 0);
@@ -122,13 +133,17 @@ function add_(b) {
 function confirm_(r) {
   if (r.st !== '確認待ち') return view_(r);
   // 同じ宛先の前の登録は、新しい条件に置きかえる
-  rows_().filter(function (x) { return x.to.toLowerCase() === r.to.toLowerCase() && x.k !== r.k; }).sort(function (a, b) { return b.row - a.row; }).forEach(function (x) { sheet_().deleteRow(x.row); });
-  r = find_(r.k); r.st = '登録中'; r.ok = today_();
+  mine_(r.ch).filter(function (x) { return x.to.toLowerCase() === r.to.toLowerCase() && x.k !== r.k; }).sort(function (a, b) { return b.row - a.row; }).forEach(function (x) { sheet_().deleteRow(x.row); });
+  return start_(find_(r.k));
+}
+/** 登録を始める。今いる子から、最初のお知らせを送る */
+function start_(r) {
+  r.st = '登録中'; r.ok = today_();
   // 今いる子は最初のお知らせで扱う。このあと（今日のうちでも）載った子から「新しい子」になる
   var kids = kids_(), day = seen_(kids, r.ok);
   r.sent = kids.filter(function (k) { return day[k.key] >= r.ok; }).map(function (k) { return k.key; });
   save_(r);
-  if (MailApp.getRemainingDailyQuota() < 1) return view_(r); // 今日の分を使い切っていても、登録は完了にする
+  if (room_(r) < 1) return view_(r); // 今日の分を使い切っていても、登録は完了にする
   var R = Match.rank(kids, r.c), P = Match.pack(R).slice(0, MAX_CARDS);
   var hit = R.filter(function (x) { return x.hit; }).length;
   if (P.length) cards_(r, hit ? '希望にぴったりの子が' + hit + '匹います' : '希望に近い子が' + R.length + '匹います', '登録ありがとうございます。今の里親募集から、希望に合う順にお届けします。', P, R.length);
@@ -145,7 +160,7 @@ function daily() {
     var kids = kids_(), day = seen_(kids, d);
     // 送れる数を超えた日は、しばらく届いていない方から送り、残りは次の日に回す
     rows_().sort(function (a, b) { return a.last < b.last ? -1 : a.last > b.last ? 1 : a.row - b.row; }).forEach(function (r) {
-      if (r.st === '確認待ち' || MailApp.getRemainingDailyQuota() <= KEEP) return;
+      if (r.st === '確認待ち' || room_(r) <= (r.ch === 'LINE' ? 0 : KEEP)) return;
       try {
         if (!r.warn && r.end <= after_(d, 7)) {
           send_(r, 'お知らせは' + jp_(r.end) + 'で終わります', '登録の期限が近づきました。続けたい方は、下のボタンから3か月のばせます。何もしなければ、メールアドレスと条件は期限のあとに消えます。', '', '続ける・変更する', link_(r));
@@ -175,10 +190,11 @@ function seen_(kids, d) {
 }
 
 function esc_(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-function link_(r) { var u = prop_('PAGE_URL'); return u + (u.indexOf(PORTAL) === 0 ? '#k=' : '?k=') + r.k; }
+function link_(r) { if (r.ch === 'LINE') return 'https://liff.line.me/' + prop_('LIFF_ID'); var u = prop_('PAGE_URL'); return u + (u.indexOf(PORTAL) === 0 ? '#k=' : '?k=') + r.k; }
 function btn_(t, u) { return '<p style="margin:14px 0"><a href="' + esc_(u) + '" style="display:block;background:#b85014;color:#ffffff;text-decoration:none;font-weight:bold;text-align:center;padding:13px 16px;border-radius:12px">' + esc_(t) + '</a></p>'; }
 
 function cards_(r, subject, lead, P, total) {
+  if (r.ch === 'LINE') { lineCards_(r, subject, P, total); return sent_(r, P); }
   var h = P.map(function (p) {
     var k = p.k, c = Match.checks(k, r.c), dl = function (t, l, j) { return l.length ? '<p style="margin:8px 0 0"><b>' + t + '</b><br>' + l.map(esc_).join(j || '<br>') + '</p>' : ''; };
     return '<div style="border:1px solid #ecdcd0;border-radius:14px;padding:14px;margin:0 0 14px">' +
@@ -190,11 +206,15 @@ function cards_(r, subject, lead, P, total) {
   if (total > n) h += '<p>ほかにも' + (total - n) + '匹います。<a href="' + PORTAL + '#adopt">里親募集を見る</a></p>';
   var t = P.map(function (p) { return '■' + p.k.n + '（' + (p.hit ? 'ぴったり' : '近い子') + '）' + Match.sub(p.k) + '\n' + PORTAL + 's/' + p.k.id + '.html'; }).join('\n\n');
   send_(r, subject, lead, h, '', '', false, t);
+  sent_(r, P);
+}
+function sent_(r, P) {
   r.last = today_(); P.forEach(function (p) { r.sent = r.sent.concat(p.keys); }); save_(r);
 }
 
-/** 送るところはここだけ。LINEを足すときは r.ch で分ける */
+/** お知らせのほかの案内と、メールを送るところ */
 function send_(r, subject, lead, html, bt, bu, first, text) {
+  if (r.ch === 'LINE') return push_(r, subject, [{ type: 'bubble', body: { type: 'box', layout: 'vertical', spacing: 'md', contents: [text_(subject, { weight: 'bold', size: 'lg' }), text_(lead, { size: 'md' })] }, footer: { type: 'box', layout: 'vertical', contents: [lineBtn_(bt, bu, true)] } }]);
   if (!allowed_(r.to)) return; // 試験中は、決めた宛先のほかには送らない
   var foot = first ? '' : '<p>登録の条件：' + esc_(Match.words(r.c)) + '（' + jp_(r.end) + 'まで）</p><p>お知らせは、譲渡のお約束ではありません。譲渡は、それぞれの団体さんや保護主さんが決めます。すでに家族が決まっていることもあります。</p><p><a href="' + link_(r) + '">条件を変える・お休みする・登録をやめる</a></p>';
   MailApp.sendEmail({
@@ -202,4 +222,61 @@ function send_(r, subject, lead, html, bt, bu, first, text) {
     body: lead + '\n\n' + (text ? text + '\n\n' : '') + (bu ? bt + '\n' + bu + '\n\n' : '') + (first ? '心当たりがなければ、何もしなくて大丈夫です。' : '条件を変える・お休みする・登録をやめる\n' + link_(r)) + '\n\n' + NAME + '（合同会社オフィス野村）\n連絡先: ' + PORTAL + '#law\n個人情報について: ' + PORTAL + 'privacy.html#match',
     htmlBody: '<div style="max-width:600px;margin:0 auto;font-size:16px;line-height:1.65;color:#2a211c"><p>' + esc_(lead) + '</p>' + (bu ? btn_(bt, bu) : '') + (html || '') + '<div style="border-top:1px solid #ecdcd0;margin-top:18px;padding-top:8px;font-size:14px;color:#6d5f55">' + foot + '<p>' + NAME + '（合同会社オフィス野村）<br><a href="' + PORTAL + '#law">連絡先</a>　<a href="' + PORTAL + 'privacy.html#match">個人情報について</a></p></div></div>'
   });
+}
+
+/* ---- LINE ---- */
+/** LINEの画面から受け取った証明書（IDトークン）をLINEに確かめ、送り先のIDを返す */
+function uid_(t) {
+  if (!prop_('LINE_LIMIT') || typeof t !== 'string' || !/^[\w.\-]{20,4000}$/.test(t)) return '';
+  var q = UrlFetchApp.fetch('https://api.line.me/oauth2/v2.1/verify', { method: 'post', payload: { id_token: t, client_id: prop_('LINE_LOGIN') }, muteHttpExceptions: true });
+  if (q.getResponseCode() !== 200) return '';
+  var j = JSON.parse(q.getContentText());
+  return j.aud === prop_('LINE_LOGIN') && /^U[0-9a-f]{32}$/.test(j.sub) ? j.sub : '';
+}
+function lineRow_(uid) { return mine_('LINE').filter(function (r) { return r.to === uid; })[0]; }
+function keyed_(r, v) { v = v || view_(r); v.k = r.k; return v; }
+/** LINEは本人と分かっているので、確認の手順なしで登録する。もう登録があれば条件だけ変える */
+function addLine_(b, uid) {
+  if (!b.ag) return { ok: false, code: 'agree' };
+  var r = lineRow_(uid);
+  if (r) { r.c = Match.clean(b.c); save_(r); return keyed_(r); }
+  if (mine_('LINE').length >= +prop_('LINE_LIMIT')) return { ok: false, code: 'limit' };
+  var d = today_();
+  r = { k: (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''), st: '登録中', ch: 'LINE', to: uid, c: Match.clean(b.c), put: d, ok: d, end: after_(d, DAYS), last: '', sent: [], warn: '' };
+  put_(sheet_(), [vals_(r)]);
+  r = find_(r.k);
+  var n = prop_(month_()), v;
+  try { v = keyed_(r, start_(r)); } catch (e) { console.error(e.message); v = keyed_(find_(r.k)); } // 送れなくても登録は残す
+  v.sent = prop_(month_()) !== n;
+  return v;
+}
+function month_() { return 'LINE_SENT_' + today_().slice(0, 7); }
+/** あと何通送れるか */
+function room_(r) { return r.ch === 'LINE' ? (+prop_('LINE_MONTH') || 800) - (+prop_(month_()) || 0) : MailApp.getRemainingDailyQuota(); }
+function push_(r, alt, bubbles) {
+  var q = UrlFetchApp.fetch('https://api.line.me/v2/bot/message/push', { method: 'post', contentType: 'application/json', headers: { Authorization: 'Bearer ' + prop_('LINE_TOKEN') }, muteHttpExceptions: true,
+    payload: JSON.stringify({ to: r.to, messages: [{ type: 'flex', altText: alt.slice(0, 400), contents: bubbles.length > 1 ? { type: 'carousel', contents: bubbles } : bubbles[0] }] }) });
+  if (q.getResponseCode() !== 200) throw new Error('LINE ' + q.getResponseCode() + ' ' + q.getContentText().slice(0, 300));
+  prop_(month_(), String((+prop_(month_()) || 0) + 1));
+}
+function text_(t, o) { var x = { type: 'text', text: String(t || '').slice(0, 300) || '—', wrap: true, color: '#2a211c', size: 'sm' }; Object.keys(o || {}).forEach(function (k) { x[k] = o[k]; }); return x; }
+function lineBtn_(t, u, main) { var b = { type: 'button', height: 'sm', style: main ? 'primary' : 'link', action: { type: 'uri', label: t.slice(0, 20), uri: u } }; b.color = main ? '#b85014' : '#b24f12'; return b; }
+function lineCards_(r, subject, P, total) {
+  var B = P.map(function (p) {
+    var k = p.k, c = [text_(p.hit ? 'ぴったり' : '近い子', { weight: 'bold', color: p.hit ? '#2f7d4f' : '#b24f12' }), text_(k.n, { weight: 'bold', size: 'xl' }), text_(Match.sub(k) + '\n' + k.org, { color: '#6d5f55' })];
+    if (p.more.length) c.push(text_('同じ写真の' + p.more.join('、') + 'も、条件は同じです。'));
+    [['希望と合うところ', p.o], ['希望と違うところ', p.n], ['掲載に載っていないこと', p.u], ['知っておきたいこと', Match.checks(k, r.c)]].forEach(function (x) {
+      if (x[1].length) c.push({ type: 'box', layout: 'vertical', margin: 'md', contents: [text_(x[0], { weight: 'bold' }), text_(x[1].join('\n'))] });
+    });
+    var b = { type: 'bubble', body: { type: 'box', layout: 'vertical', spacing: 'sm', contents: c }, footer: { type: 'box', layout: 'vertical', contents: [lineBtn_('この子のページを見る', PORTAL + 's/' + k.id + '.html', true)] } };
+    if (k.pic) b.hero = { type: 'image', url: /^http/.test(k.pic) ? k.pic : PORTAL + k.pic, size: 'full', aspectRatio: '1:1', aspectMode: 'cover' };
+    return b;
+  });
+  var n = P.reduce(function (a, p) { return a + p.keys.length; }, 0);
+  B.push({ type: 'bubble', body: { type: 'box', layout: 'vertical', spacing: 'md', contents: [
+    text_(total > n ? 'ほかにも' + (total - n) + '匹います' : 'お知らせについて', { weight: 'bold', size: 'lg' }),
+    text_('登録の条件：' + Match.words(r.c) + '（' + jp_(r.end) + 'まで）'),
+    text_('お知らせは、譲渡のお約束ではありません。譲渡は、それぞれの団体さんや保護主さんが決めます。すでに家族が決まっていることもあります。', { color: '#6d5f55' })] },
+    footer: { type: 'box', layout: 'vertical', spacing: 'sm', contents: [lineBtn_('里親募集を見る', PORTAL + '#adopt', true), lineBtn_('条件の変更・お休み・終了', link_(r))] } });
+  push_(r, subject, B);
 }

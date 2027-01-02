@@ -67,12 +67,12 @@ dl{margin:12px 0;font-size:15px}dt{font-weight:700}dd{margin:0 0 8px}
 .try{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.try button{text-align:left;border:2px solid var(--line);border-radius:14px;background:var(--card);padding:14px;cursor:pointer}.try b{display:block}.try span{color:var(--ginD);font-weight:700}
 h2.s{font-size:22px;margin:34px 0 6px}h2.s:first-child{margin-top:0}
 [role=status]{min-height:1.6em;color:var(--ok);font-weight:700}
-#wbox{position:absolute;left:-9999px}.top .wrap{padding-bottom:4px}.err{color:#b3261e}@media(prefers-color-scheme:dark){.err{color:#ff9a8f}}button[disabled]{opacity:.5}</style>
+#wbox{position:absolute;left:-9999px}.lnbox{margin:0 0 22px;padding:14px 16px;border:2px solid #06c755;border-radius:12px}.lnbox p{margin:2px 0 10px;font-size:14px}.btn.ln{background:#06c755;color:#08351a}.top .wrap{padding-bottom:4px}.err{color:#b3261e}@media(prefers-color-scheme:dark){.err{color:#ff9a8f}}button[disabled]{opacity:.5}</style>
 </head>
 <body>
 <div class="mihon" id="trial" hidden><div class="wrap">試験中です。今は、決めたメールアドレスにだけ届きます。</div></div>
 <header class="top"><div class="wrap"><div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="30" r="10"/><circle cx="11" cy="19" r="5"/><circle cx="19" cy="11" r="5"/><circle cx="29" cy="11" r="5"/><circle cx="37" cy="19" r="5"/></svg>にゃんわん通信ポータル</div>
- <h1>合う子が載ったらお知らせ</h1><p>希望を選んでおくと、合う子が載ったときにメールが届きます。</p></div></header>
+ <h1>合う子が載ったらお知らせ</h1><p>希望を選んでおくと、合う子が載ったときに<span id="how">メール</span>が届きます。</p></div></header>
 <main class="wrap">
 <p id="wait">読み込んでいます…</p>
 <section id="v-form" hidden>
@@ -84,9 +84,10 @@ h2.s{font-size:22px;margin:34px 0 6px}h2.s:first-child{margin-top:0}
  <fieldset><legend>会いに行けるところ <small>いくつでも。選ばなければ、県内どこでも</small></legend><div class="ch" data-k="area"></div></fieldset>
  <fieldset><legend>性格の希望 <small>いくつでも。選ばなくても大丈夫</small></legend><div class="ch" data-k="per"></div></fieldset>
  <fieldset id="fivbox"><legend>猫エイズキャリアの子について</legend><div class="ch" data-k="fiv" data-one></div><p class="hint">発症しないまま長く暮らす子もいます。迎えられる方には、その子たちもお知らせします。</p></fieldset>
- <fieldset><legend>いっしょに暮らしている家族 <small>いくつでも</small></legend><div class="ch" data-k="home"></div><p class="hint">この答えで子をはずすことはありません。会うときに確かめたいことを、メールに添えます。</p></fieldset>
+ <fieldset><legend>いっしょに暮らしている家族 <small>いくつでも</small></legend><div class="ch" data-k="home"></div><p class="hint">この答えで子をはずすことはありません。会うときに確かめたいことを、お知らせに添えます。</p></fieldset>
  <fieldset><legend>お知らせの届き方</legend><div class="ch" data-k="freq" data-one></div><p class="hint">合う子がいない日は送りません。1通に載せるのは3匹までです。</p></fieldset>
  <fieldset id="embox"><legend><label for="em">メールアドレス</label></legend><input class="mail" id="em" type="email" autocomplete="off" placeholder="例 hanako@example.com"></fieldset>
+ <div id="lnbox" class="lnbox" hidden><b>メールの代わりに、LINEでも受け取れます</b><p>選んだ希望のまま、LINEの画面に移ります。</p><a class="btn ln" id="lnb" href="#">LINEで受け取る</a></div>
  <ul class="prom" id="prom"><li>お名前・住所・電話番号は聞きません。メールアドレスは、このお知らせにだけ使い、団体さんにも渡しません。<a href="https://officenomu.github.io/nyanwan-portal/privacy.html#match" target="_blank" rel="noopener">個人情報について</a></li><li>登録は3か月で終わり、メールアドレスも消します。続けたいときは延長できます。</li><li>お知らせは、譲渡のお約束ではありません。譲渡は、それぞれの団体さんや保護主さんが決めます。</li></ul>
  <div id="wbox" aria-hidden="true"><label>空のままにしてください<input id="w" tabindex="-1" autocomplete="off"></label></div>
  <label class="agree" id="agbox"><input type="checkbox" id="ag"><span>18歳以上で、上の内容を確かめました</span></label>
@@ -101,7 +102,7 @@ h2.s{font-size:22px;margin:34px 0 6px}h2.s:first-child{margin-top:0}
 <section id="v-me" hidden>
  <div class="panel"><h2>いまの登録</h2><p class="cond"></p><p id="until"></p><p role="status" id="st"></p>
  <div class="row"><button class="btn" type="button" id="chg">条件を変える</button><button class="btn sub" type="button" id="ext">今日から3か月にのばす</button><button class="btn sub" type="button" id="pau"></button></div></div>
- <div class="panel"><h2>お知らせを終わりにする</h2><p>メールアドレスと条件を消します。元には戻せません。</p><div class="row"><button class="btn sub" type="button" data-end="1">家族が決まりました</button><button class="btn sub" type="button" data-end="2">登録をやめる</button></div><div class="row" id="sure" hidden style="margin-top:12px"><button class="btn" type="button" id="yes">消して終わりにする</button><button class="btn sub" type="button" id="no">やめておく</button></div></div>
+ <div class="panel"><h2>お知らせを終わりにする</h2><p id="yesno">メールアドレスと条件を消します。元には戻せません。</p><div class="row"><button class="btn sub" type="button" data-end="1">家族が決まりました</button><button class="btn sub" type="button" data-end="2">登録をやめる</button></div><div class="row" id="sure" hidden style="margin-top:12px"><button class="btn" type="button" id="yes">消して終わりにする</button><button class="btn sub" type="button" id="no">やめておく</button></div></div>
 </section>
 </main>
 <script>
@@ -111,40 +112,53 @@ MATCH_SOURCE_HERE;
 (function(){
 const $=i=>document.getElementById(i),P='https://officenomu.github.io/nyanwan-portal/',API='';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ERR={mail:'メールアドレスの形を確かめてください。',agree:'「18歳以上で、上の内容を確かめました」に印を付けてください。',testing:'試験中のため、このメールアドレスではまだ登録できません。',limit:'今は受付の人数がいっぱいです。空きが出たら、また受け付けます。',many:'確認メールを何度もお送りしています。届いているメールをご確認ください。',full:'今日送れるメールの数を使い切りました。明日もう一度お試しください。',busy:'混み合っています。少し待って、もう一度押してください。',nokey:'この登録は見つかりませんでした。期限が過ぎて消えたか、すでに終わりにした登録です。'};
+const ERR={mail:'メールアドレスの形を確かめてください。',agree:'「18歳以上で、上の内容を確かめました」に印を付けてください。',testing:'試験中のため、このメールアドレスではまだ登録できません。',line:'LINEの確認ができませんでした。画面を閉じて、LINEから開き直してください。',friend:'お知らせを受け取るには、にゃんわん通信の友だち追加が必要です。追加したら、もう一度押してください。',limit:'今は受付の人数がいっぱいです。空きが出たら、また受け付けます。',many:'確認メールを何度もお送りしています。届いているメールをご確認ください。',full:'今日送れるメールの数を使い切りました。明日もう一度お試しください。',busy:'混み合っています。少し待って、もう一度押してください。',nokey:'この登録は見つかりませんでした。期限が過ぎて消えたか、すでに終わりにした登録です。'};
 const msg=c=>ERR[c]||'うまくいきませんでした。少し待って、もう一度お試しください。';
 const TRY=!!(window.google&&google.script);
 const GS=window.google&&google.script&&google.script.run;
 const api=b=>GS?new Promise(r=>google.script.run.withSuccessHandler(r).withFailureHandler(()=>r({ok:false,code:'error'})).api(b)):fetch(API,{method:'POST',body:JSON.stringify(b)}).then(r=>r.json()).catch(()=>({ok:false,code:'error'}));
+const Q=new URLSearchParams(location.search),LN=Q.has('line')||Q.has('liff.state');let LIFF='';
 let S=Match.clean({sp:'猫'}),OFF=[],K=null,KEY='',ME=null,end='',editing=false;
+if(LN){$('how').textContent='LINE';$('prom').innerHTML=$('prom').innerHTML.replace(/メールアドレス/g,'LINEの登録');$('yesno').textContent='LINEの登録と条件を消します。元には戻せません。'}
 const show=v=>{$('wait').hidden=true;['form','done','ok','me'].forEach(x=>$('v-'+x).hidden=x!==v);window.scrollTo(0,0)};
 const say=(id,t,bad)=>{$(id).textContent=t;$(id).className=bad?'err':''};
 const pic=k=>k.pic?`<img src="${esc(/^http/.test(k.pic)?k.pic:P+k.pic)}" alt="" loading="lazy">`:'<i></i>';
 const tag=r=>`<span class="tag${r.hit?'':' near'}">${r.hit?'ぴったり':'近い子'}</span>`;
-function now(){if(!K)return;const R=Match.rank(K.filter(k=>!OFF.includes(Match.mark(k.org,k.n))),S),H=R.filter(r=>r.hit).length,L=Match.pack(R).slice(0,4),l=R.length-L.reduce((a,r)=>a+r.keys.length,0);
+function now(){if(LIFF)$('lnb').href='https://liff.line.me/'+LIFF+'?c='+encodeURIComponent(JSON.stringify(S));if(!K)return;const R=Match.rank(K.filter(k=>!OFF.includes(Match.mark(k.org,k.n))),S),H=R.filter(r=>r.hit).length,L=Match.pack(R).slice(0,4),l=R.length-L.reduce((a,r)=>a+r.keys.length,0);
  $('now').innerHTML=`<h2>今この条件に合う子</h2><p class="nums"><span>ぴったり <b>${H}</b>匹</span><span>近い子 <b>${R.length-H}</b>匹</span></p>`+(L.length?L.map(r=>`<div class="kid">${pic(r.k)}<div><h3>${tag(r)}${esc(r.k.n)}</h3><p>${esc(Match.sub(r.k))}</p><p>${esc(r.hit?r.o.slice(-1)[0]||'':r.n.length?r.n[0]:r.u.join('、')+'は載っていません')}</p>${r.more.length?`<p>${esc('同じ写真の'+r.more.join('、')+'も、条件は同じです。')}</p>`:''}</div></div>`).join('')+(l>0?`<p class="hint">ほか${l}匹</p>`:''):'<p>今はいません。このまま登録して待つか、条件を1つ減らすと見つかりやすくなります。</p>')}
 function form(){document.querySelectorAll('.ch').forEach(d=>{const k=d.dataset.k,one=!Match.MULTI[k];d.innerHTML=Match.OPT[k].map(([v,t],i)=>`<label><input type="${one?'radio':'checkbox'}" name="${k}" id="${k}-${i}" value="${v}"${(one?S[k]===v:S[k].includes(v))?' checked':''}><span>${t}</span></label>`).join('')});
- $('fivbox').hidden=S.sp==='犬';['embox','agbox','prom'].forEach(i=>$(i).hidden=editing);$('sb').textContent=editing?'この条件に変える':'登録する';now()}
+ $('fivbox').hidden=S.sp==='犬';['embox','agbox','prom'].forEach(i=>$(i).hidden=editing||(LN&&i==='embox'));$('lnbox').hidden=editing||LN||!LIFF;$('sb').textContent=editing?'この条件に変える':'登録する';now()}
 function me(r){ME=r;S=Match.clean(r.c);document.querySelectorAll('.cond').forEach(e=>e.textContent=r.words);$('until').textContent=r.end+'まで'+(r.st==='お休み'?'（お休み中）':'');$('pau').textContent=r.st==='お休み'?'お知らせを再開する':'お休みする'}
 function done(h,t,b){$('dh').textContent=h;$('dt').textContent=t;$('db').innerHTML=b||`<a class="btn sub" href="${P}#adopt" target="_blank" rel="noopener">里親募集を見る</a>`;show('done')}
 $('f').addEventListener('change',e=>{const k=e.target.name;if(!Match.OPT[k])return;const v=[...document.querySelectorAll(`[name=${k}]:checked`)].map(x=>x.value);S=Match.clean({...S,[k]:Match.MULTI[k]?v:v[0]});if(k==='sp')form();else now();if(k==='sp')$(e.target.id).focus()});
 const busy=async(b,f)=>{b.disabled=true;try{return await f()}finally{b.disabled=false}};
 $('f').addEventListener('submit',e=>{e.preventDefault();const b=e.submitter||$('f').querySelector('[type=submit]');busy(b,async()=>{
  if(editing){say('msg','変えています…');const r=await api({a:'change',k:KEY,c:S});if(!r.ok)return say('msg',msg(r.code),1);me(r);say('msg','');say('st','条件を変えました');return show('me')}
- const m=$('em').value.trim();if(!m||!$('em').checkValidity()){say('msg',ERR.mail,1);return $('em').focus()}
+ const m=$('em').value.trim();if(!LN)if(!m||!$('em').checkValidity()){say('msg',ERR.mail,1);return $('em').focus()}
  if(!$('ag').checked){say('msg',ERR.agree,1);return $('ag').focus()}
+ if(LN)return line();
  say('msg','送っています…');const r=await api({a:'add',m,ag:true,w:$('w').value,c:S});if(!r.ok)return say('msg',msg(r.code),1);say('msg','');
  done('確認メールを送りました',m+' に届いたメールのボタンを押すと、登録が完了します。届かないときは、迷惑メールの中もご確認ください。')})});
+async function line(){say('msg','登録しています…');
+ const f=await liff.getFriendship().catch(()=>({friendFlag:true}));if(!f.friendFlag){say('msg',ERR.friend,1);$('msg').insertAdjacentHTML('beforeend','<br><a href="https://line.me/R/ti/p/@288ctvdv">友だち追加をひらく</a>');return}
+ const r=await api({a:'addline',t:liff.getIDToken(),ag:true,c:S});if(!r.ok)return say('msg',msg(r.code),1);KEY=r.k;me(r);say('msg','');say('st','登録が完了しました。'+(r.sent?'最初のお知らせをLINEで送りました。':'合う子が載ったら、お知らせします。'));show('me')}
 $('okb').onclick=()=>busy($('okb'),async()=>{say('om','登録しています…');const r=await api({a:'confirm',k:KEY});if(!r.ok)return say('om',msg(r.code),1);me(r);say('st','登録が完了しました。最初のお知らせをメールで送りました。');show('me')});
 $('chg').onclick=()=>{editing=true;form();show('form')};
 $('ext').onclick=()=>busy($('ext'),async()=>{const r=await api({a:'extend',k:KEY});if(!r.ok)return say('st',msg(r.code),1);me(r);say('st','期限をのばしました')});
-$('pau').onclick=()=>busy($('pau'),async()=>{const on=ME.st!=='お休み',r=await api({a:'pause',k:KEY,on});if(!r.ok)return say('st',msg(r.code),1);me(r);say('st',on?'お休みしました。再開するまでメールは届きません。':'再開しました')});
+$('pau').onclick=()=>busy($('pau'),async()=>{const on=ME.st!=='お休み',r=await api({a:'pause',k:KEY,on});if(!r.ok)return say('st',msg(r.code),1);me(r);say('st',on?'お休みしました。再開するまでお知らせは届きません。':'再開しました')});
 document.querySelectorAll('[data-end]').forEach(b=>b.onclick=()=>{end=b.dataset.end;$('sure').hidden=false;$('yes').focus()});
 $('no').onclick=()=>{$('sure').hidden=true};
-$('yes').onclick=()=>busy($('yes'),async()=>{const r=await api({a:'end',k:KEY});if(!r.ok)return say('st',msg(r.code),1);done(end==='1'?'おめでとうございます':'登録を終わりにしました','メールアドレスと条件を消しました。これからお知らせは届きません。')});
+$('yes').onclick=()=>busy($('yes'),async()=>{const r=await api({a:'end',k:KEY});if(!r.ok)return say('st',msg(r.code),1);done(end==='1'?'おめでとうございます':'登録を終わりにしました',(LN?'LINEの登録':'メールアドレス')+'と条件を消しました。これからお知らせは届きません。')});
+async function lineStart(i){
+ if(!i.liff)return done('LINEでの受付は準備中です','メールでの登録は、ポータルの「合う子が載ったらお知らせ」からできます。');
+ try{await new Promise((o,n)=>{const s=document.createElement('script');s.src='https://static.line-scdn.net/liff/edge/2/sdk.js';s.onload=o;s.onerror=n;document.head.append(s)});await liff.init({liffId:i.liff});if(!liff.isLoggedIn())return liff.login({redirectUri:location.href});
+ const r=await api({a:'line',t:liff.getIDToken()});if(!r.ok)return done('うまく開けませんでした',msg(r.code));
+ if(!r.none){KEY=r.k;me(r);return show('me')}
+ try{const c=JSON.parse(new URLSearchParams(location.search).get('c'));if(c)S=Match.clean(c)}catch(e){}
+ form();show('form');if(r.full)say('msg',ERR.limit,1)}catch(e){done('うまく開けませんでした',msg('line'))}}
 async function start(q){KEY=q.k||'';editing=false;
- api({a:'info'}).then(i=>{if(!i.ok)return;OFF=i.hold||[];$('trial').hidden=!i.trial;if(i.full&&!KEY)say('msg',ERR.limit,1);now()});
- if(KEY){const r=await api({a:'get',k:KEY});if(!r.ok)done('登録が見つかりません',msg(r.code));else{me(r);show(r.st==='確認待ち'?'ok':'me')}}else{form();show('form')}
+ api({a:'info'}).then(i=>{if(!i.ok)return;OFF=i.hold||[];$('trial').hidden=!i.trial;if(LN)return lineStart(i);if(i.line&&!TRY){LIFF=i.liff;$('lnbox').hidden=editing||!!KEY}if(i.full&&!KEY)say('msg',ERR.limit,1);now()});
+ if(LN);else if(KEY){const r=await api({a:'get',k:KEY});if(!r.ok)done('登録が見つかりません',msg(r.code));else{me(r);show(r.st==='確認待ち'?'ok':'me')}}else{form();show('form')}
  try{const n=new Date(),b=(await(await fetch(P+'snapshot.json?t='+Date.now())).json()).base;K=b.map(r=>Match.kid(r,n)).filter(Boolean);now()}catch(e){$('now').textContent='今いる子を読み込めませんでした。登録はこのままできます。'}}
 if(window.google&&google.script&&google.script.url)google.script.url.getLocation(l=>start(l.parameter||{}));else start(Object.fromEntries(new URLSearchParams(location.hash.slice(1)||location.search)));
 if(!TRY)addEventListener('hashchange',()=>{$('sure').hidden=true;start(Object.fromEntries(new URLSearchParams(location.hash.slice(1))))});
