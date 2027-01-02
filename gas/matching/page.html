@@ -67,10 +67,10 @@ dl{margin:12px 0;font-size:15px}dt{font-weight:700}dd{margin:0 0 8px}
 .try{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.try button{text-align:left;border:2px solid var(--line);border-radius:14px;background:var(--card);padding:14px;cursor:pointer}.try b{display:block}.try span{color:var(--ginD);font-weight:700}
 h2.s{font-size:22px;margin:34px 0 6px}h2.s:first-child{margin-top:0}
 [role=status]{min-height:1.6em;color:var(--ok);font-weight:700}
-.top .wrap{padding-bottom:4px}.err{color:#b3261e}@media(prefers-color-scheme:dark){.err{color:#ff9a8f}}button[disabled]{opacity:.5}</style>
+#wbox{position:absolute;left:-9999px}.top .wrap{padding-bottom:4px}.err{color:#b3261e}@media(prefers-color-scheme:dark){.err{color:#ff9a8f}}button[disabled]{opacity:.5}</style>
 </head>
 <body>
-<div class="mihon"><div class="wrap">試験中です。今は、決めたメールアドレスにだけ届きます。</div></div>
+<div class="mihon" id="trial" hidden><div class="wrap">試験中です。今は、決めたメールアドレスにだけ届きます。</div></div>
 <header class="top"><div class="wrap"><div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="30" r="10"/><circle cx="11" cy="19" r="5"/><circle cx="19" cy="11" r="5"/><circle cx="29" cy="11" r="5"/><circle cx="37" cy="19" r="5"/></svg>にゃんわん通信ポータル</div>
  <h1>合う子が載ったらお知らせ</h1><p>希望を選んでおくと、合う子が載ったときにメールが届きます。</p></div></header>
 <main class="wrap">
@@ -87,7 +87,8 @@ h2.s{font-size:22px;margin:34px 0 6px}h2.s:first-child{margin-top:0}
  <fieldset><legend>いっしょに暮らしている家族 <small>いくつでも</small></legend><div class="ch" data-k="home"></div><p class="hint">この答えで子をはずすことはありません。会うときに確かめたいことを、メールに添えます。</p></fieldset>
  <fieldset><legend>お知らせの届き方</legend><div class="ch" data-k="freq" data-one></div><p class="hint">合う子がいない日は送りません。1通に載せるのは3匹までです。</p></fieldset>
  <fieldset id="embox"><legend><label for="em">メールアドレス</label></legend><input class="mail" id="em" type="email" autocomplete="off" placeholder="例 hanako@example.com"></fieldset>
- <ul class="prom" id="prom"><li>お名前・住所・電話番号は聞きません。</li><li>登録は3か月で終わり、メールアドレスも消します。続けたいときは延長できます。</li><li>お知らせは、譲渡のお約束ではありません。譲渡は、それぞれの団体さんや保護主さんが決めます。</li></ul>
+ <ul class="prom" id="prom"><li>お名前・住所・電話番号は聞きません。メールアドレスは、このお知らせにだけ使い、団体さんにも渡しません。<a href="https://officenomu.github.io/nyanwan-portal/privacy.html#match" target="_blank" rel="noopener">個人情報について</a></li><li>登録は3か月で終わり、メールアドレスも消します。続けたいときは延長できます。</li><li>お知らせは、譲渡のお約束ではありません。譲渡は、それぞれの団体さんや保護主さんが決めます。</li></ul>
+ <div id="wbox" aria-hidden="true"><label>空のままにしてください<input id="w" tabindex="-1" autocomplete="off"></label></div>
  <label class="agree" id="agbox"><input type="checkbox" id="ag"><span>18歳以上で、上の内容を確かめました</span></label>
  <button class="btn" type="submit"><span id="sb">登録する</span></button>
  <p role="status" id="msg"></p>
@@ -110,16 +111,17 @@ MATCH_SOURCE_HERE;
 (function(){
 const $=i=>document.getElementById(i),P='https://officenomu.github.io/nyanwan-portal/',API='';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ERR={mail:'メールアドレスの形を確かめてください。',agree:'「18歳以上で、上の内容を確かめました」に印を付けてください。',testing:'試験中のため、このメールアドレスではまだ登録できません。',many:'確認メールを何度もお送りしています。届いているメールをご確認ください。',full:'今日送れるメールの数を使い切りました。明日もう一度お試しください。',busy:'混み合っています。少し待って、もう一度押してください。',nokey:'この登録は見つかりませんでした。期限が過ぎて消えたか、すでに終わりにした登録です。'};
+const ERR={mail:'メールアドレスの形を確かめてください。',agree:'「18歳以上で、上の内容を確かめました」に印を付けてください。',testing:'試験中のため、このメールアドレスではまだ登録できません。',limit:'今は受付の人数がいっぱいです。空きが出たら、また受け付けます。',many:'確認メールを何度もお送りしています。届いているメールをご確認ください。',full:'今日送れるメールの数を使い切りました。明日もう一度お試しください。',busy:'混み合っています。少し待って、もう一度押してください。',nokey:'この登録は見つかりませんでした。期限が過ぎて消えたか、すでに終わりにした登録です。'};
 const msg=c=>ERR[c]||'うまくいきませんでした。少し待って、もう一度お試しください。';
+const TRY=!!(window.google&&google.script);
 const GS=window.google&&google.script&&google.script.run;
 const api=b=>GS?new Promise(r=>google.script.run.withSuccessHandler(r).withFailureHandler(()=>r({ok:false,code:'error'})).api(b)):fetch(API,{method:'POST',body:JSON.stringify(b)}).then(r=>r.json()).catch(()=>({ok:false,code:'error'}));
-let S=Match.clean({sp:'猫'}),K=null,KEY='',ME=null,end='',editing=false;
+let S=Match.clean({sp:'猫'}),OFF=[],K=null,KEY='',ME=null,end='',editing=false;
 const show=v=>{$('wait').hidden=true;['form','done','ok','me'].forEach(x=>$('v-'+x).hidden=x!==v);window.scrollTo(0,0)};
 const say=(id,t,bad)=>{$(id).textContent=t;$(id).className=bad?'err':''};
 const pic=k=>k.pic?`<img src="${esc(/^http/.test(k.pic)?k.pic:P+k.pic)}" alt="" loading="lazy">`:'<i></i>';
 const tag=r=>`<span class="tag${r.hit?'':' near'}">${r.hit?'ぴったり':'近い子'}</span>`;
-function now(){if(!K)return;const R=Match.rank(K,S),H=R.filter(r=>r.hit).length,L=Match.pack(R).slice(0,4),l=R.length-L.reduce((a,r)=>a+r.keys.length,0);
+function now(){if(!K)return;const R=Match.rank(K.filter(k=>!OFF.includes(Match.mark(k.org,k.n))),S),H=R.filter(r=>r.hit).length,L=Match.pack(R).slice(0,4),l=R.length-L.reduce((a,r)=>a+r.keys.length,0);
  $('now').innerHTML=`<h2>今この条件に合う子</h2><p class="nums"><span>ぴったり <b>${H}</b>匹</span><span>近い子 <b>${R.length-H}</b>匹</span></p>`+(L.length?L.map(r=>`<div class="kid">${pic(r.k)}<div><h3>${tag(r)}${esc(r.k.n)}</h3><p>${esc(Match.sub(r.k))}</p><p>${esc(r.hit?r.o.slice(-1)[0]||'':r.n.length?r.n[0]:r.u.join('、')+'は載っていません')}</p>${r.more.length?`<p>${esc('同じ写真の'+r.more.join('、')+'も、条件は同じです。')}</p>`:''}</div></div>`).join('')+(l>0?`<p class="hint">ほか${l}匹</p>`:''):'<p>今はいません。このまま登録して待つか、条件を1つ減らすと見つかりやすくなります。</p>')}
 function form(){document.querySelectorAll('.ch').forEach(d=>{const k=d.dataset.k,one=!Match.MULTI[k];d.innerHTML=Match.OPT[k].map(([v,t],i)=>`<label><input type="${one?'radio':'checkbox'}" name="${k}" id="${k}-${i}" value="${v}"${(one?S[k]===v:S[k].includes(v))?' checked':''}><span>${t}</span></label>`).join('')});
  $('fivbox').hidden=S.sp==='犬';['embox','agbox','prom'].forEach(i=>$(i).hidden=editing);$('sb').textContent=editing?'この条件に変える':'登録する';now()}
@@ -131,7 +133,7 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const b=e.submitter||$('
  if(editing){say('msg','変えています…');const r=await api({a:'change',k:KEY,c:S});if(!r.ok)return say('msg',msg(r.code),1);me(r);say('msg','');say('st','条件を変えました');return show('me')}
  const m=$('em').value.trim();if(!m||!$('em').checkValidity()){say('msg',ERR.mail,1);return $('em').focus()}
  if(!$('ag').checked){say('msg',ERR.agree,1);return $('ag').focus()}
- say('msg','送っています…');const r=await api({a:'add',m,ag:true,c:S});if(!r.ok)return say('msg',msg(r.code),1);say('msg','');
+ say('msg','送っています…');const r=await api({a:'add',m,ag:true,w:$('w').value,c:S});if(!r.ok)return say('msg',msg(r.code),1);say('msg','');
  done('確認メールを送りました',m+' に届いたメールのボタンを押すと、登録が完了します。届かないときは、迷惑メールの中もご確認ください。')})});
 $('okb').onclick=()=>busy($('okb'),async()=>{say('om','登録しています…');const r=await api({a:'confirm',k:KEY});if(!r.ok)return say('om',msg(r.code),1);me(r);say('st','登録が完了しました。最初のお知らせをメールで送りました。');show('me')});
 $('chg').onclick=()=>{editing=true;form();show('form')};
@@ -140,10 +142,12 @@ $('pau').onclick=()=>busy($('pau'),async()=>{const on=ME.st!=='お休み',r=awai
 document.querySelectorAll('[data-end]').forEach(b=>b.onclick=()=>{end=b.dataset.end;$('sure').hidden=false;$('yes').focus()});
 $('no').onclick=()=>{$('sure').hidden=true};
 $('yes').onclick=()=>busy($('yes'),async()=>{const r=await api({a:'end',k:KEY});if(!r.ok)return say('st',msg(r.code),1);done(end==='1'?'おめでとうございます':'登録を終わりにしました','メールアドレスと条件を消しました。これからお知らせは届きません。')});
-async function start(q){KEY=q.k||'';
+async function start(q){KEY=q.k||'';editing=false;
+ api({a:'info'}).then(i=>{if(!i.ok)return;OFF=i.hold||[];$('trial').hidden=!i.trial;if(i.full&&!KEY)say('msg',ERR.limit,1);now()});
  if(KEY){const r=await api({a:'get',k:KEY});if(!r.ok)done('登録が見つかりません',msg(r.code));else{me(r);show(r.st==='確認待ち'?'ok':'me')}}else{form();show('form')}
  try{const n=new Date(),b=(await(await fetch(P+'snapshot.json?t='+Date.now())).json()).base;K=b.map(r=>Match.kid(r,n)).filter(Boolean);now()}catch(e){$('now').textContent='今いる子を読み込めませんでした。登録はこのままできます。'}}
 if(window.google&&google.script&&google.script.url)google.script.url.getLocation(l=>start(l.parameter||{}));else start(Object.fromEntries(new URLSearchParams(location.search||location.hash.slice(1))));
+if(!TRY)addEventListener('hashchange',()=>{$('sure').hidden=true;start(Object.fromEntries(new URLSearchParams(location.hash.slice(1))))});
 })();
 </script>
 </body>

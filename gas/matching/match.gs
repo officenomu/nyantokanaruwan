@@ -70,6 +70,8 @@ function makeMatch_(hold) {
     Array.from(s).forEach(function (c) { x = (x * 31 + c.codePointAt(0)) >>> 0; });
     return 'k' + x.toString(36);
   }
+  /** 掲載の目印。確認待ちの子の名前を、画面の側に出さずに外すために使う */
+  function mark(org, name) { var x = 7; Array.from(org + '|' + name).forEach(function (c) { x = (x * 31 + c.codePointAt(0)) >>> 0; }); return x.toString(36); }
   function lab(k, v) { var o = OPT[k].filter(function (x) { return x[0] === v; })[0]; return o ? o[1] : ''; }
   function sexJ(s) { return s === 'オス' ? '男の子' : s === 'メス' ? '女の子' : ''; }
   function ageJ(k) {
@@ -145,7 +147,7 @@ function makeMatch_(hold) {
     var l = function (k) { return S[k].map(function (v) { return lab(k, v); }).join('か'); };
     return [S.sp || '犬か猫', S.age.length ? l('age') : '年齢はこだわらない', S.sex ? sexJ(S.sex) : '性別はこだわらない', S.area.length ? l('area') : '県内どこでも', l('per'), S.fiv === 'no' ? '猫エイズキャリアの子はむずかしい' : ''].filter(Boolean).join('、');
   }
-  return { OPT: OPT, MULTI: MULTI, kid: kid, clean: clean, judge: judge, rank: rank, pack: pack, checks: checks, sub: sub, words: words };
+  return { mark: mark, OPT: OPT, MULTI: MULTI, kid: kid, clean: clean, judge: judge, rank: rank, pack: pack, checks: checks, sub: sub, words: words };
 }
 /** hold: お知らせを止めておく子 { 団体名: [名前, …] }。スクリプトプロパティ HOLD に入れる */
 var Match = makeMatch_(hold_());
