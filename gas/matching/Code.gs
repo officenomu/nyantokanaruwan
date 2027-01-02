@@ -111,8 +111,11 @@ function confirm_(r) {
   // 同じ宛先の前の登録は、新しい条件に置きかえる
   rows_().filter(function (x) { return x.to.toLowerCase() === r.to.toLowerCase() && x.k !== r.k; }).sort(function (a, b) { return b.row - a.row; }).forEach(function (x) { sheet_().deleteRow(x.row); });
   r = find_(r.k); r.st = '登録中'; r.ok = today_();
+  // 今いる子は最初のお知らせで扱う。このあと（今日のうちでも）載った子から「新しい子」になる
+  var kids = kids_(), day = seen_(kids, r.ok);
+  r.sent = kids.filter(function (k) { return day[k.key] >= r.ok; }).map(function (k) { return k.key; });
   save_(r);
-  var R = Match.rank(kids_(), r.c), P = Match.pack(R).slice(0, MAX_CARDS);
+  var R = Match.rank(kids, r.c), P = Match.pack(R).slice(0, MAX_CARDS);
   var hit = R.filter(function (x) { return x.hit; }).length;
   if (P.length) cards_(r, hit ? '希望にぴったりの子が' + hit + '匹います' : '希望に近い子が' + R.length + '匹います', '登録ありがとうございます。今の里親募集から、希望に合う順にお届けします。', P, R.length);
   else send_(r, '登録が完了しました', '今は、希望に合う子が載っていません。合う子が載ったら、お知らせします。', '', '里親募集を見る', PORTAL + '#adopt');
@@ -134,7 +137,7 @@ function daily() {
           r.warn = d; save_(r); return;
         }
         if (r.st !== '登録中' || (r.c.freq === 'w' && dow !== WEEKLY_DAY)) return;
-        var R = Match.rank(kids.filter(function (k) { return day[k.key] > r.ok && r.sent.indexOf(k.key) < 0; }), r.c), P = Match.pack(R).slice(0, MAX_CARDS);
+        var R = Match.rank(kids.filter(function (k) { return day[k.key] >= r.ok && r.sent.indexOf(k.key) < 0; }), r.c), P = Match.pack(R).slice(0, MAX_CARDS);
         if (!P.length) return;
         cards_(r, P[0].hit ? '希望にぴったりの「' + P[0].k.n + '」が載りました' : '希望に近い「' + P[0].k.n + '」が載りました', '里親募集に新しい子が載りました。', P, R.length);
       } catch (e) { console.error(r.row + '行目: ' + e.message); }
